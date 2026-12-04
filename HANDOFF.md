@@ -1,6 +1,8 @@
 # HANDOFF
 
 ## Sıradaki adım
+**5 Ara 2026:** 1.4.2+32 hazır (eski Play alıcılarına reklam yok: MainActivity kanalı + `ReklamServisi.eskiAliciAlgila`). Build "test çık" onayını bekliyor; Kotlin kanalı henüz Gradle ile derlenmedi, ilk build'de doğrula. Sürüm notu: "Oyunu ücretliyken satın alanlar artık reklam görmüyor."
+
 1.4.1 iki mağazada incelemede (24 Kas 2026). Onay gelince yayında mı kontrol et; sonra AdMob'da Android istek sayısının (ücretsiz geçiş sonrası) artışına bak.
 
 ## Ne yapıldı (24 Kas 2026) — sürüm 1.4.1+31

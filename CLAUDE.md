@@ -300,7 +300,8 @@ Profil `oyuncudukkani_appstore` (KY9LLR4LW6), dosyası `C:\src\oyuncu_dukkani_ke
 
 ## Mağaza durumu
 - 24 Kas 2026: Play'de ÜCRETSİZ yapıldı (geri dönülemez). 1.4.1+31 Android + iOS incelemeye gönderildi.
-- 5 Ara 2026 (ASO, Codex incelemeli): Play başlık "Oyuncu Dükkanı: Pazarlık Oyunu" + kısa açıklama incelemede; iOS promosyon metni canlı; Play'de 3 eski yoruma yanıt verildi. Rapor: FuturasticMarketing/strategy/aso-oyuncu-dukkani-2026-12-05.md. ⚠️ Eski ücretli sürümü satın alanlara reklam muafiyeti kodda yok.
+- 5 Ara 2026 (ASO, Codex incelemeli): Play başlık "Oyuncu Dükkanı: Pazarlık Oyunu" + kısa açıklama incelemede; iOS promosyon metni canlı; Play'de 3 eski yoruma yanıt verildi. Rapor: FuturasticMarketing/strategy/aso-oyuncu-dukkani-2026-12-05.md. Eski alıcı reklam muafiyeti aşağıda (1.4.2).
+- 5 Ara 2026: **1.4.2+32 (build bekliyor, "test çık" gerekli)** — Play'de 24 Kas'a kadar ₺15,99 ödeyenler reklam görmüyor: MainActivity `oyuncudukkani/kurulum` kanalı → firstInstallTime < 24 Kas 20:59 UTC ise `ReklamServisi.reklamsiz` + kalıcı `eski_alici_reklamsiz` bayrağı; kanal okunamazsa o oturum reklamsız, bayrak yazılmaz. iOS etkilenmez. Sınır: uygulamayı yeniden kuran ya da cihaz değiştiren eski alıcı hakkı kaybeder (Play ücretli alımı sorgulatmaz) → destekten yardım. 8 birim testi `test/eski_alici_test.dart`. Codex incelemeli. Ayrı açık: UMP/onay akışı yok.
 
 ---
 

@@ -8,7 +8,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
-import 'package:flutter/services.dart' show HapticFeedback; // dokunsal geri bildirim
+import 'package:flutter/services.dart' show HapticFeedback, MethodChannel; // dokunsal geri bildirim + kurulum kanalı
 import 'package:games_services/games_services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +22,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AyarServisi.yukle(); // ses/titreşim tercihleri açılışta geri gelsin
   await ReklamServisi.emulatorAlgila();
+  await ReklamServisi.eskiAliciAlgila();
   runApp(
     DevicePreview(
       enabled: false,
@@ -35,7 +36,7 @@ void main() async {
 }
 
 Future<void> _reklamBaslat() async {
-  if (ReklamServisi.emulator) return;
+  if (ReklamServisi.emulator || ReklamServisi.reklamsiz) return;
   if (Platform.isIOS) {
     try {
       final status = await AppTrackingTransparency.trackingAuthorizationStatus;
@@ -151,12 +152,52 @@ class ReklamServisi {
     }
   }
 
+  // ── Eski alıcı: oyun Play'de 24 Kas 2026'da (~13:00 TR) ücretsiz oldu, öncesi
+  // ₺15,99'du. O gün bitene kadar (TR 23:59 = 20:59 UTC, mağaza yayılma
+  // gecikmesi için eski alıcı lehine pay) kuran Android kullanıcısı satın
+  // almış sayılır → hiç reklam görmez. Bayrak kalıcı yazılır.
+  // Bilinen sınır: silip ücretsizlikten sonra yeniden kuran / cihaz değiştiren
+  // eski alıcı firstInstallTime'ı kaybeder (Play ücretli uygulama alımını
+  // sorgulatmaz); yedekten geri yüklenen ayar bayrağı korur, yoksa destek.
+  // iOS hiç ücretli olmadı.
+  static bool reklamsiz = false;
+  static const String eskiAliciAnahtar = 'eski_alici_reklamsiz';
+  static final DateTime ucretsizOldugu = DateTime.utc(2026, 11, 24, 20, 59);
+  static const MethodChannel kurulumKanali = MethodChannel('oyuncudukkani/kurulum');
+
+  /// main()'de bir kez çağrılır. Kurulum zamanı okunamazsa o oturumda reklam
+  /// gösterilmez (eski alıcıya yanlışlıkla reklam çıkmasın) ama bayrak
+  /// yazılmaz; sonraki açılışta yeniden denenir.
+  static Future<void> eskiAliciAlgila({bool? android}) async {
+    reklamsiz = false;
+    if (!(android ?? Platform.isAndroid)) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(eskiAliciAnahtar) == true) { reklamsiz = true; return; }
+      final ms = await kurulumKanali.invokeMethod<int>('ilkKurulumMs');
+      if (ms == null || ms <= 0) { reklamsiz = true; return; } // bilinmiyor
+      if (eskiAliciMi(ms)) {
+        reklamsiz = true;
+        await prefs.setBool(eskiAliciAnahtar, true);
+      }
+    } catch (_) {
+      reklamsiz = true; // bilinmiyor: bu oturum reklamsız, bayrak yok
+    }
+  }
+
+  /// Saf karar fonksiyonu (test edilir): kurulum ücretsizlikten önceyse true.
+  static bool eskiAliciMi(int? ilkKurulumMs) {
+    if (ilkKurulumMs == null || ilkKurulumMs <= 0) return false;
+    return DateTime.fromMillisecondsSinceEpoch(ilkKurulumMs, isUtc: true)
+        .isBefore(ucretsizOldugu);
+  }
+
   static const Duration _minAralik = Duration(seconds: 90); // iki geçiş reklamı arası en az
   static DateTime? _son;
   static int _hata = 0; // ust uste yukleme hatasi (24 Kas: 30/60/90 sn sonra tekrar dene)
 
   static void yukle() {
-    if (emulator) return;
+    if (emulator || reklamsiz) return;
     if (_yukleniyor || _interstitial != null) return;
     _yukleniyor = true;
     InterstitialAd.load(
@@ -183,7 +224,7 @@ class ReklamServisi {
   /// Hazırsa reklamı gösterir, sonra bir sonraki için yeniden yükler.
   /// Emülatörde veya reklam yoksa onClosed anında çağrılır.
   static void goster({required VoidCallback onClosed}) {
-    if (emulator) { onClosed(); return; }
+    if (emulator || reklamsiz) { onClosed(); return; }
     final ad = _interstitial;
     final simdi = DateTime.now();
     final cokYakin = _son != null && simdi.difference(_son!) < _minAralik;
