@@ -300,6 +300,7 @@ Profil `oyuncudukkani_appstore` (KY9LLR4LW6), dosyası `C:\src\oyuncu_dukkani_ke
 
 ## Mağaza durumu
 - 24 Kas 2026: Play'de ÜCRETSİZ yapıldı (geri dönülemez). 1.4.1+31 Android + iOS incelemeye gönderildi.
+- 5 Ara 2026 (ASO, Codex incelemeli): Play başlık "Oyuncu Dükkanı: Pazarlık Oyunu" + kısa açıklama incelemede; iOS promosyon metni canlı; Play'de 3 eski yoruma yanıt verildi. Rapor: FuturasticMarketing/strategy/aso-oyuncu-dukkani-2026-12-05.md. ⚠️ Eski ücretli sürümü satın alanlara reklam muafiyeti kodda yok.
 
 ---
 
